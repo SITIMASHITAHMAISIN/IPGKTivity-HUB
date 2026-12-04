@@ -40,7 +40,6 @@
   </header>
 
   <div class="flex flex-1">
-    <!-- Sidebar Dengan Warna Tema Tersendiri Bagi Setiap Tab -->
     <aside id="sidebar" class="hidden lg:block w-64 bg-white border-r border-slate-200 p-4 space-y-2 shrink-0">
       <button data-tab="calendar" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-extrabold tracking-wide border transition"></button>
       <button data-tab="register" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-extrabold tracking-wide border transition"></button>
@@ -57,15 +56,15 @@
       <section id="tab-calendar" class="tab-panel space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="text-xl font-extrabold text-blue-950">KALENDAR UMUM</h1>
-            <select id="sessionSelect" class="border border-blue-200 rounded-lg px-3 py-1.5 text-sm font-semibold bg-white"></select>
-            <span id="archiveBadge" class="hidden bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-md">ARKIB BACAAN SAHAJA</span>
+            <h1 class="text-xl font-extrabold text-blue-950 uppercase">KALENDAR UMUM</h1>
+            <select id="sessionSelect" class="border border-blue-200 rounded-lg px-3 py-1.5 text-sm font-bold bg-white uppercase"></select>
+            <span id="archiveBadge" class="hidden bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-md uppercase">ARKIB BACAAN SAHAJA</span>
           </div>
           <div class="flex items-center gap-2">
-            <button id="prevMonthBtn" class="px-3 py-1.5 bg-white border border-blue-200 rounded-lg text-sm font-semibold">◀ BULAN SEBELUM</button>
+            <button id="prevMonthBtn" class="px-3 py-1.5 bg-white border border-blue-200 rounded-lg text-sm font-semibold uppercase">◀ BULAN SEBELUM</button>
             <span id="monthTitle" class="font-bold text-sm px-2 uppercase"></span>
-            <button id="nextMonthBtn" class="px-3 py-1.5 bg-white border border-blue-200 rounded-lg text-sm font-semibold">BULAN SELEPAS ▶</button>
-            <button onclick="switchTab('journal')" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold">JURNAL MINGGU INI</button>
+            <button id="nextMonthBtn" class="px-3 py-1.5 bg-white border border-blue-200 rounded-lg text-sm font-semibold uppercase">BULAN SELEPAS ▶</button>
+            <button onclick="switchTab('journal')" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold uppercase">JURNAL MINGGU INI</button>
           </div>
         </div>
 
@@ -89,15 +88,14 @@
         </div>
       </section>
 
-      <!-- TAB 2: DAFTAR PROGRAM (TEMA EMERALD) -->
+      <!-- TAB 2: DAFTAR PROGRAM (TERBUKA TANPA LOG MASUK) -->
       <section id="tab-register" class="tab-panel hidden max-w-3xl mx-auto space-y-6">
         <div class="bg-white border-2 border-emerald-200 rounded-2xl p-6 space-y-4 shadow-sm">
           <div>
             <h1 class="text-xl font-extrabold text-emerald-950 uppercase">DAFTAR PROGRAM BAHARU</h1>
-            <p class="text-xs text-slate-600">Terbuka kepada warga IPG Kampus Tawau tanpa perlu log masuk.</p>
+            <p class="text-xs text-slate-600">Terbuka kepada warga IPG Kampus Tawau untuk tempahan tahun semasa atau tahun hadapan tanpa perlu log masuk.</p>
           </div>
 
-          <!-- Makluman Selepas Berjaya Daftar -->
           <div id="receiptBox" class="hidden p-4 rounded-xl bg-emerald-100 border-2 border-emerald-500 space-y-2">
             <p class="font-extrabold text-sm text-emerald-950 uppercase">
               ✅ PROGRAM ANDA BERJAYA DIDAFTARKAN DAN AKAN DISEMAK OLEH PIHAK ADMIN
@@ -152,7 +150,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-bold mb-1 uppercase">TAHUN / SESI *</label>
-                <select id="regSession" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase"></select>
+                <select id="regSession" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold uppercase"></select>
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1 uppercase">TARIKH MULA *</label>
@@ -226,7 +224,6 @@
           </form>
         </div>
 
-        <!-- Senarai Program Yang Baru Didaftarkan Muncul Terus Di Sini -->
         <div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 space-y-3 shadow-sm">
           <h2 class="font-extrabold text-base text-emerald-950 uppercase">SENARAI PROGRAM YANG DIDAFTARKAN (TEMPAHAN SEMENTARA / MENUNGGU SEMAKAN ADMIN)</h2>
           <div id="registeredProgramsInTab" class="space-y-2.5"></div>
@@ -295,7 +292,7 @@
         <div class="bg-white border-2 border-indigo-200 rounded-2xl p-5 space-y-3">
           <h2 class="font-bold text-base uppercase">2. SESI TAHUN & RUANG PENAJA / IKLAN KAMPUS</h2>
           <div class="flex gap-2">
-            <input id="newSessionInput" placeholder="TAHUN BAHARU (CTH: 2027)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="newSessionInput" placeholder="TAHUN BAHARU (CTH: 2041)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
             <button id="addSessionBtn" class="px-4 py-2 bg-indigo-900 text-white rounded-lg text-xs font-bold uppercase">BUKA SESI</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
@@ -347,7 +344,8 @@
   const SUPABASE_KEY = 'sb_publishable_J-DgG_hSiaO99SM_2w8qpA_xhFaryUn';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Warna Tema Tersendiri Untuk Setiap Sidebar & Halaman
+  const CURRENT_CALENDAR_YEAR = String(new Date().getFullYear());
+
   const TAB_THEMES = {
     calendar: {
       label: '📅 KALENDAR UMUM',
@@ -393,7 +391,6 @@
     }
   };
 
-  // Pilihan Penglibatan Peserta (Tanpa Nombor & Huruf Besar Seragam)
   const PARTICIPANT_OPTIONS = [
     'AHLI DALAM ORGANISASI / KELAB SAHAJA',
     'SEMUA PELAJAR (NYATAKAN JIKA ADA TERKECUALI)',
@@ -414,9 +411,9 @@
 
   let state = {
     user: null, isAdmin: false, activeTab: 'calendar',
-    config: { active_sessions: ['2026'], archived_sessions: [], default_session: '2026', official_start_year: 1982 },
-    selectedSession: '2026', viewMonth: new Date(), selectedDate: new Date().toISOString().slice(0, 10),
-    events: [], weekMonday: getMonday(new Date()),
+    config: { active_sessions: [CURRENT_CALENDAR_YEAR], archived_sessions: [], default_session: CURRENT_CALENDAR_YEAR, official_start_year: 1982 },
+    selectedSession: CURRENT_CALENDAR_YEAR, viewMonth: new Date(), selectedDate: new Date().toISOString().slice(0, 10),
+    events: [], allPendingEvents: [], weekMonday: getMonday(new Date()),
     pickedJournalIds: new Set(), importQueue: [], isSignUp: false
   };
 
@@ -434,6 +431,37 @@
   function iso(d) { return d.toISOString().slice(0, 10); }
   function timeToMin(str) { const [h, m] = str.split(':').map(Number); return h * 60 + m; }
 
+  // Jana senarai semua tahun (dari tahun arkib/lalu hingga +15 tahun ke hadapan) dengan label (KINI) pada tahun semasa
+  function buildYearChoices() {
+    const nowYr = new Date().getFullYear();
+    const futureYears = Array.from({ length: 16 }, (_, i) => String(nowYr - 1 + i)); // cth: 2025 .. 2040
+    return [...new Set([
+      ...(state.config.archived_sessions || []),
+      ...(state.config.active_sessions || []),
+      ...futureYears
+    ])].sort();
+  }
+
+  function populateYearDropdowns() {
+    const years = buildYearChoices();
+    const archived = state.config.archived_sessions || [];
+    const sel = document.getElementById('sessionSelect');
+    const regSel = document.getElementById('regSession');
+
+    sel.innerHTML = years.map(y => {
+      const tag = y === CURRENT_CALENDAR_YEAR ? ' (KINI)' : (archived.includes(y) ? ' (ARKIB)' : '');
+      return `<option value="${y}">SESI ${y}${tag}</option>`;
+    }).join('');
+
+    regSel.innerHTML = years.filter(y => !archived.includes(y)).map(y => {
+      const tag = y === CURRENT_CALENDAR_YEAR ? ' (KINI)' : '';
+      return `<option value="${y}">SESI ${y}${tag}</option>`;
+    }).join('');
+
+    sel.value = state.selectedSession;
+    regSel.value = CURRENT_CALENDAR_YEAR;
+  }
+
   function renderSidebarStyles() {
     const body = document.getElementById('appBody');
     body.className = `min-h-screen flex flex-col transition-colors duration-200 ${TAB_THEMES[state.activeTab].bg}`;
@@ -441,11 +469,7 @@
       const tabKey = b.dataset.tab;
       const t = TAB_THEMES[tabKey];
       const active = tabKey === state.activeTab;
-      if (tabKey === 'auth' && state.user) {
-        b.textContent = '👤 AKAUN ADMIN';
-      } else {
-        b.textContent = t.label;
-      }
+      b.textContent = (tabKey === 'auth' && state.user) ? '👤 AKAUN ADMIN' : t.label;
       b.className = `nav-btn ${tabKey === 'admin' && !state.isAdmin ? 'hidden' : ''} w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-extrabold tracking-wide border transition ${active ? t.activeBtn : t.idleBtn}`;
     });
   }
@@ -455,7 +479,7 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
     document.getElementById('tab-' + name).classList.remove('hidden');
     renderSidebarStyles();
-    if (name === 'register') renderRegisteredInTab();
+    if (name === 'register') loadPendingForRegisterTab();
     if (name === 'review') loadReviewList('pending_admin');
     if (name === 'journal') renderJournal();
   }
@@ -466,13 +490,24 @@
   }));
   document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('hidden');
 
-  // Auto-sengkang (-) selepas 3 digit pertama nombor telefon (contoh: 012-3456789 atau 011-12345678)
+  // Auto-sengkang (-) selepas 3 digit pertama nombor telefon
   document.getElementById('appPhone').addEventListener('input', (e) => {
     let digits = e.target.value.replace(/\D/g, '').slice(0, 11);
     e.target.value = digits.length > 3 ? digits.slice(0, 3) + '-' + digits.slice(3) : digits;
   });
 
-  // Label dinamik Kategori Organisasi / Kelab (Tanpa nombor & Huruf Besar)
+  // Selaras tahun sesi secara automatik apabila pemohon memilih tarikh mula (termasuk tahun depan)
+  document.getElementById('regStartDate').addEventListener('change', (e) => {
+    const yr = e.target.value?.slice(0, 4);
+    const regSel = document.getElementById('regSession');
+    if (yr && [...regSel.options].some(o => o.value === yr)) {
+      regSel.value = yr;
+    }
+    const endInp = document.getElementById('regEndDate');
+    if (!endInp.value || endInp.value < e.target.value) endInp.value = e.target.value;
+  });
+
+  // Label dinamik Kategori Organisasi / Kelab
   document.getElementById('regCat').onchange = (e) => {
     const lbl = document.getElementById('regOrgLabel');
     const inp = document.getElementById('regOrg');
@@ -504,7 +539,6 @@
 
     renderSidebarStyles();
 
-    // Bina 15 kotak semak Penglibatan Peserta (Tanpa Nombor & Huruf Besar)
     document.getElementById('regParticipantsWrap').innerHTML = PARTICIPANT_OPTIONS.map((opt, idx) =>
       `<label class="text-xs font-semibold flex items-start gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer uppercase">
         <input type="checkbox" class="part-chk mt-0.5" value="${opt}" data-idx="${idx + 1}" />
@@ -521,7 +555,8 @@
 
     const { data: cfg } = await sb.from('system_config').select('*').eq('id', 1).single();
     if (cfg) {
-      state.config = cfg; state.selectedSession = cfg.default_session || '2026';
+      state.config = cfg;
+      state.selectedSession = CURRENT_CALENDAR_YEAR;
       document.getElementById('startYearLbl').textContent = cfg.official_start_year;
       document.getElementById('sponsorFooterText').textContent = (cfg.sponsor_banner_title || '').toUpperCase();
       const link = document.getElementById('sponsorFooterLink');
@@ -529,15 +564,13 @@
       if (!cfg.sponsor_banner_url) link.removeAttribute('target');
     }
 
-    const allSessions = [...new Set([...(state.config.active_sessions || []), ...(state.config.archived_sessions || [])])].sort().reverse();
-    const sel = document.getElementById('sessionSelect'), regSel = document.getElementById('regSession');
-    sel.innerHTML = allSessions.map(s => `<option value="${s}">SESI ${s} ${state.config.active_sessions.includes(s) ? '(AKTIF)' : '(ARKIB)'}</option>`).join('');
-    regSel.innerHTML = (state.config.active_sessions || []).map(s => `<option value="${s}">SESI ${s}</option>`).join('');
-    sel.value = state.selectedSession;
+    populateYearDropdowns();
+    const sel = document.getElementById('sessionSelect');
     sel.onchange = () => {
       state.selectedSession = sel.value;
-      state.viewMonth = new Date(Number(sel.value), state.viewMonth.getMonth(), 1);
-      document.getElementById('archiveBadge').classList.toggle('hidden', state.config.active_sessions.includes(sel.value));
+      const targetMonth = sel.value === CURRENT_CALENDAR_YEAR ? new Date().getMonth() : 0;
+      state.viewMonth = new Date(Number(sel.value), targetMonth, 1);
+      document.getElementById('archiveBadge').classList.toggle('hidden', !(state.config.archived_sessions || []).includes(sel.value));
       loadEvents();
     };
 
@@ -545,8 +578,12 @@
     const { data: { session } } = await sb.auth.getSession();
     await updateAuthUI(session?.user || null);
     await loadEvents();
+    await loadPendingForRegisterTab();
 
-    sb.channel('public-changes').on('postgres_changes', { event: '*', schema: 'public', table: 'public_events' }, () => loadEvents()).subscribe();
+    sb.channel('public-changes').on('postgres_changes', { event: '*', schema: 'public', table: 'public_events' }, () => {
+      loadEvents();
+      loadPendingForRegisterTab();
+    }).subscribe();
   }
 
   async function updateAuthUI(user) {
@@ -585,14 +622,17 @@
     state.events = data || [];
     renderCalendar();
     renderSelectedDay();
-    renderRegisteredInTab();
   }
 
-  function renderRegisteredInTab() {
-    const pendingList = state.events
-      .filter(e => e.status === 'pending_admin')
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  // Muatkan semua program yang sedang menunggu semakan (merentasi tahun semasa & tahun depan) untuk tab Daftar Program
+  async function loadPendingForRegisterTab() {
+    const { data } = await sb.from('public_events')
+      .select('*')
+      .eq('is_deleted', false)
+      .eq('status', 'pending_admin')
+      .order('created_at', { ascending: false });
 
+    const pendingList = data || [];
     const container = document.getElementById('registeredProgramsInTab');
     if (!container) return;
 
@@ -601,7 +641,7 @@
       : pendingList.map(ev => `
         <div class="p-3.5 rounded-xl border border-slate-300 bg-slate-100 space-y-1 uppercase">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <span class="font-extrabold text-sm text-slate-900">${ev.title}</span>
+            <span class="font-extrabold text-sm text-slate-900">${ev.title} <span class="text-xs text-blue-700">(SESI ${ev.session_year})</span></span>
             <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">MENUNGGU SEMAKAN ADMIN</span>
           </div>
           <div class="text-xs text-slate-700">${ev.start_date} – ${ev.end_date} • ${ev.start_time_label} – ${ev.end_time_label} • ${ev.location_name}</div>
@@ -650,7 +690,7 @@
   document.getElementById('prevMonthBtn').onclick = () => { state.viewMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() - 1, 1); renderCalendar(); };
   document.getElementById('nextMonthBtn').onclick = () => { state.viewMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() + 1, 1); renderCalendar(); };
 
-  // Hantar Pendaftaran Program + E-mel Pemohon + Notifikasi E-mel Ke Semua Admin
+  // Hantar Pendaftaran Program (Tahun Semasa & Tahun Hadapan)
   document.getElementById('registerForm').onsubmit = async (e) => {
     e.preventDefault();
     const chks = [...document.querySelectorAll('.part-chk:checked')];
@@ -663,9 +703,9 @@
     const appEmail = document.getElementById('appEmail').value.trim();
     const appPhone = document.getElementById('appPhone').value.trim();
     const title = document.getElementById('regTitle').value.trim().toUpperCase();
-    const sessionYr = document.getElementById('regSession').value;
     const sDate = document.getElementById('regStartDate').value;
     const eDate = document.getElementById('regEndDate').value;
+    const sessionYr = sDate ? sDate.slice(0, 4) : document.getElementById('regSession').value;
     const sTime = document.getElementById('regStartTime').value;
     const eTime = document.getElementById('regEndTime').value;
 
@@ -690,7 +730,7 @@
     });
 
     btn.disabled = false; btn.textContent = 'HANTAR PENDAFTARAN PROGRAM';
-    if (error) return alert(error.message);
+    if (error) return alert('RALAT PENDAFTARAN: ' + error.message);
 
     // 1. Hantar salinan pengesahan ke e-mel pemohon
     try {
@@ -704,6 +744,7 @@
           NAMA_PEMOHON: appName,
           NO_TELEFON: appPhone,
           NAMA_PROGRAM: title,
+          SESI_TAHUN: sessionYr,
           PENGANJUR: `${orgName} (${orgCat})`,
           TARIKH: `${sDate} HINGGA ${eDate}`,
           MASA: `${sTime} – ${eTime}`,
@@ -723,13 +764,14 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
-            _subject: `[NOTIFIKASI ADMIN] PENDAFTARAN PROGRAM BAHARU: ${title}`,
+            _subject: `[NOTIFIKASI ADMIN] PENDAFTARAN PROGRAM BAHARU (${sessionYr}): ${title}`,
             _template: 'table',
             TINDAKAN: 'SILA LOG MASUK KE IPGKTIVITY HUB (TAB SEMAKAN PROGRAM) UNTUK MENYEMAK & MENGESAHKAN PROGRAM INI',
             NAMA_PEMOHON: appName,
             EMEL_PEMOHON: appEmail,
             NO_TELEFON: appPhone,
             NAMA_PROGRAM: title,
+            SESI_TAHUN: sessionYr,
             PENGANJUR: `${orgName} (${orgCat})`,
             TARIKH: `${sDate} HINGGA ${eDate}`,
             MASA: `${sTime} – ${eTime}`,
@@ -745,9 +787,18 @@
     document.getElementById('recPin').textContent = data.edit_pin;
     document.getElementById('receiptBox').classList.remove('hidden');
     e.target.reset();
+    document.getElementById('regSession').value = CURRENT_CALENDAR_YEAR;
     document.getElementById('placeCustomWrap').classList.add('hidden');
     document.getElementById('exceptWrap').classList.add('hidden');
+
+    // Selaraskan Kalendar Umum kepada sesi tahun program yang baru didaftarkan
+    state.selectedSession = sessionYr;
+    document.getElementById('sessionSelect').value = sessionYr;
+    state.viewMonth = new Date(sDate);
+    state.selectedDate = sDate;
+
     await loadEvents();
+    await loadPendingForRegisterTab();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -760,7 +811,7 @@
           const priv = ev.event_private_details || {};
           const rem = Math.max(0, (priv.max_edits || 2) - (priv.edit_count || 0));
           return `<div class="p-4 rounded-2xl border ${cardStyle(ev)} space-y-2 uppercase">
-            <div class="font-extrabold text-base">${ev.title}</div>
+            <div class="font-extrabold text-base">${ev.title} <span class="text-xs text-blue-700">(SESI ${ev.session_year})</span></div>
             <div class="text-xs text-slate-700">${ev.start_date} – ${ev.end_date} • ${ev.start_time_label} – ${ev.end_time_label} • ${ev.location_name}</div>
             <div class="text-xs text-slate-700">PENGANJUR: <b>${ev.organizer_name}</b> (${ev.organizer_category}) • BAKI PINDAAN: <b>${rem} DARIPADA 2</b></div>
             ${state.isAdmin ? `<div class="text-xs bg-white/80 p-2 rounded-lg border">PEMOHON: <b>${priv.applicant_name || '-'}</b> | TEL: <b>${priv.applicant_phone || '-'}</b> | E-MEL: <span class="lowercase">${priv.applicant_email || '-'}</span> | KELULUSAN PENGARAH: <b>${priv.director_approval_status || '-'}</b></div>` : ''}
@@ -786,6 +837,7 @@
     alert('PINDAAN BERJAYA DISIMPAN.');
     loadReviewList('pending_admin');
     loadEvents();
+    loadPendingForRegisterTab();
   }
 
   async function approveEvent(id, updatedAt) {
@@ -793,6 +845,7 @@
     if (error) return alert(error.message);
     loadReviewList('pending_admin');
     loadEvents();
+    loadPendingForRegisterTab();
   }
 
   async function deleteEvent(id) {
@@ -802,6 +855,7 @@
     if (error) return alert(error.message);
     loadReviewList('pending_admin');
     loadEvents();
+    loadPendingForRegisterTab();
   }
 
   function googleCalUrl(ev) {
