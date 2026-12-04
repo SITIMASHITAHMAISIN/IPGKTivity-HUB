@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPGKTivity HUB — IPG Kampus Tawau</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; background: #F8FAFC; color: #0F172A; }
+    .font-legacy { font-family: 'Playfair Display', serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <button id="menuBtn" class="lg:hidden px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold">☰ Menu</button>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-lg text-slate-900">IPGKTivity HUB</span>
+          <span class="bg-blue-50 text-blue-700 text-xs font-semibold px-2 py-0.5 rounded-md">
+            <span class="font-legacy italic font-bold">Legasian</span> • Sejak <span id="startYearLbl">1982</span>
+          </span>
+        </div>
+        <p class="text-xs text-slate-500">IPG Kampus Tawau, Sabah</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="offlineBadge" class="hidden bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full">Mod Luar Talian</span>
+      <div id="notifWrap" class="relative hidden">
+        <button id="notifBtn" class="relative p-2 rounded-lg hover:bg-slate-100">
+          🔔 <span id="notifCount" class="hidden absolute -top-0.5 -right-0.5 bg-red-600 text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+        </button>
+        <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-lg p-3 z-50 max-h-80 overflow-y-auto"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <aside id="sidebar" class="hidden lg:block w-64 bg-white border-r border-slate-200 p-4 space-y-1.5 shrink-0">
+      <button data-tab="calendar" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold bg-blue-50 text-blue-700">📅 Kalendar Umum</button>
+      <button data-tab="register" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">➕ Daftar Program</button>
+      <button data-tab="review" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">📋 Semakan Program</button>
+      <button data-tab="journal" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">🗓️ Jurnal Mingguan</button>
+      <button data-tab="suggest" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">💡 Cadangan Penambahbaikan</button>
+      <button id="adminNavBtn" data-tab="admin" class="nav-btn hidden w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">🛡️ Pentadbiran</button>
+      <button id="authNavBtn" data-tab="auth" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">🔐 Log Masuk</button>
+    </aside>
+
+    <main class="flex-1 p-4 md:p-6 max-w-6xl mx-auto w-full">
+      <section id="tab-calendar" class="tab-panel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-xl font-extrabold">Kalendar Umum</h1>
+            <select id="sessionSelect" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold bg-white"></select>
+            <span id="archiveBadge" class="hidden bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-md">Arkib Bacaan Sahaja</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="prevMonthBtn" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-semibold">◀ Bulan Sebelum</button>
+            <span id="monthTitle" class="font-bold text-sm px-2"></span>
+            <button id="nextMonthBtn" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-semibold">Bulan Selepas ▶</button>
+            <button onclick="switchTab('journal')" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold">Jurnal Minggu Ini</button>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="grid grid-cols-7 bg-slate-100 border-b border-slate-200 text-center text-xs font-bold text-slate-600 py-2">
+            <div>Isnin</div><div>Selasa</div><div>Rabu</div><div>Khamis</div><div>Jumaat</div><div>Sabtu</div><div>Ahad</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-200"></div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <span class="px-2.5 py-1 rounded bg-slate-200 border border-slate-400">Tempahan sementara (Kelabu)</span>
+          <span class="px-2.5 py-1 rounded bg-blue-100 border border-blue-400">HEP</span>
+          <span class="px-2.5 py-1 rounded bg-purple-100 border border-purple-400">JABATAN</span>
+          <span class="px-2.5 py-1 rounded bg-pink-100 border border-pink-400">ORGANISASI</span>
+          <span class="px-2.5 py-1 rounded bg-emerald-100 border border-emerald-400">PENGURUSAN</span>
+          <span class="px-2.5 py-1 rounded bg-amber-100 border border-amber-400">UNIT/KELAS</span>
+          <span class="px-2.5 py-1 rounded bg-orange-100 border border-orange-400">LAIN-LAIN</span>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <h2 id="selectedDayTitle" class="font-bold text-base mb-3">Program pada tarikh dipilih</h2>
+          <div id="selectedDayList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <section id="tab-register" class="tab-panel hidden max-w-2xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <h1 class="text-xl font-extrabold">Daftar Program Baharu</h1>
+        <div id="regLoginWarn" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-800">
+          Sila log masuk dengan akaun e-mel yang disahkan untuk mendaftar program.
+        </div>
+        <form id="registerForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Nama Program *</label>
+            <input id="regTitle" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Tahun / Sesi *</label><select id="regSession" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select></div>
+            <div><label class="block text-xs font-bold mb-1">Tarikh Mula *</label><input id="regStartDate" type="date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Tarikh Tamat *</label><input id="regEndDate" type="date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Masa Mula *</label><input id="regStartTime" type="time" value="08:30" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Masa Tamat *</label><input id="regEndTime" type="time" value="12:00" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Jenis Lokasi *</label>
+              <select id="regLocType" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="kampus">Lokasi Kampus</option>
+                <option value="dalam_talian">Dalam Talian</option>
+                <option value="luar_kampus">Luar Kampus</option>
+              </select>
+            </div>
+            <div id="locCampusWrap"><label class="block text-xs font-bold mb-1">Pilih Lokasi Kampus *</label><select id="regLocId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select></div>
+            <div id="locExtWrap" class="hidden"><label class="block text-xs font-bold mb-1">Nyatakan Lokasi Luar Kampus *</label><input id="regExtLoc" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Nama Penganjur *</label><input id="regOrg" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Kategori Penganjur *</label>
+              <select id="regCat" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="HEP">HEP</option><option value="JABATAN">JABATAN</option><option value="ORGANISASI">ORGANISASI</option>
+                <option value="PENGURUSAN">PENGURUSAN</option><option value="UNIT/KELAS">UNIT/KELAS</option><option value="LAIN-LAIN">LAIN-LAIN</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Pihak Terlibat * (Pilih sekurang-kurangnya satu)</label>
+            <div id="regGroupsWrap" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div><label class="block text-xs font-bold mb-1">Catatan Ringkas</label><textarea id="regNotes" rows="2" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea></div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Adakah program ini sudah mendapat kelulusan Pengarah? *</label>
+            <div class="flex gap-4 text-sm">
+              <label><input type="radio" name="dirApproval" value="sudah_diluluskan" required /> Sudah diluluskan</label>
+              <label><input type="radio" name="dirApproval" value="belum_diluluskan" required /> Belum diluluskan</label>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+            Selepas dihantar, program akan muncul dalam Semakan Program dan dipaparkan dalam warna kelabu pada Kalendar Umum. Tarikh, masa dan tempat ditempah sementara. Warna kategori penganjur akan dipaparkan selepas admin mengesahkan program. Jawapan tentang kelulusan Pengarah akan digunakan oleh admin semasa semakan.
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm">Hantar</button>
+        </form>
+      </section>
+
+      <section id="tab-review" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h1 class="text-xl font-extrabold">Semakan Program</h1>
+          <div id="adminReviewFilter" class="hidden flex gap-2">
+            <button onclick="loadReviewList('pending_admin')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">Menunggu Pengesahan</button>
+            <button onclick="loadReviewList('confirmed')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold">Disahkan</button>
+          </div>
+        </div>
+        <div id="reviewList" class="space-y-3"></div>
+      </section>
+
+      <section id="tab-journal" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold">Jurnal Mingguan</h1>
+            <button id="prevWeekBtn" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold">◀ Minggu Sebelum</button>
+            <span id="weekRangeLbl" class="text-sm font-bold"></span>
+            <button id="nextWeekBtn" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold">Minggu Selepas ▶</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold flex items-center gap-1.5 bg-white border border-slate-300 px-3 py-1.5 rounded-lg">
+              <input id="includeTempChk" type="checkbox" /> Sertakan Tempahan Sementara
+            </label>
+            <button id="exportPickedBtn" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold">Tambah Pilihan ke Kalendar (.ics)</button>
+          </div>
+        </div>
+        <div id="journalList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-suggest" class="tab-panel hidden max-w-xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+        <h1 class="text-xl font-extrabold">Cadangan Penambahbaikan</h1>
+        <input id="sugTitle" placeholder="Tajuk *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <textarea id="sugDesc" rows="3" placeholder="Penerangan *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        <input id="sugEmail" placeholder="E-mel pilihan (jika ingin dihubungi)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <button id="sendSugBtn" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-xl text-sm">Hantar Cadangan</button>
+      </section>
+
+      <section id="tab-admin" class="tab-panel hidden space-y-6">
+        <h1 class="text-xl font-extrabold">Pentadbiran IPGKTivity HUB</h1>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <h2 class="font-bold text-base">1. Import Data Kalendar (Google Sheets / Fail .XLSX)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input id="impSheetId" value="1EQH_VucRFCBT4qnXZO0B4HZUjl6MnaVZG8m2afHvEyk" class="md:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="impYear" value="2026" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="previewSheetBtn" class="px-3.5 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold">Pratonton Google Sheets</button>
+            <input id="xlsxInput" type="file" accept=".xlsx,.csv" class="text-xs" />
+            <label class="text-xs font-semibold flex items-center gap-1"><input id="impArchiveChk" type="checkbox" /> Simpan sebagai Arkib</label>
+          </div>
+          <div id="importPreviewBox" class="hidden space-y-2 pt-2 border-t">
+            <p id="importPreviewCount" class="text-xs font-bold"></p>
+            <button id="commitImportBtn" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">Sahkan Import Rekod</button>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+          <h2 class="font-bold text-base">2. Sesi Tahun & Ruang Penaja / Iklan Kampus</h2>
+          <div class="flex gap-2">
+            <input id="newSessionInput" placeholder="Tahun baharu (cth: 2027)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <button id="addSessionBtn" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold">Buka Sesi</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            <input id="sponsorTitleInput" placeholder="Teks Sepanduk Penaja / Iklan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="sponsorUrlInput" placeholder="Pautan URL Penaja (https://...)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <button id="saveSponsorBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold">Kemaskini Sepanduk Penaja</button>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2">
+          <h2 class="font-bold text-base">3. Jana Kod Jemputan Admin Sekali Guna</h2>
+          <button id="genInviteBtn" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold">Jana Kod Jemputan (Sah 24 Jam)</button>
+          <p id="inviteResult" class="text-base font-extrabold text-blue-700"></p>
+        </div>
+      </section>
+
+      <section id="tab-auth" class="tab-panel hidden max-w-md mx-auto bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <div id="loggedOutBox" class="space-y-3">
+          <h1 id="authHeading" class="text-xl font-extrabold">Log Masuk IPGKTivity HUB</h1>
+          <input id="authEmail" type="email" placeholder="Alamat E-mel" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <input id="authPass" type="password" placeholder="Kata Laluan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <button id="authSubmitBtn" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl text-sm">Log Masuk</button>
+          <button id="toggleAuthModeBtn" class="w-full text-xs text-blue-700 font-semibold">Belum ada akaun? Daftar Akaun Baharu</button>
+        </div>
+        <div id="loggedInBox" class="hidden space-y-3">
+          <h1 class="text-lg font-extrabold">Akaun Saya</h1>
+          <p id="userEmailLbl" class="text-sm text-slate-600"></p>
+          <div id="claimAdminBox" class="space-y-2 pt-2 border-t">
+            <button id="claimFirstAdminBtn" class="w-full py-2 bg-slate-900 text-white rounded-lg text-xs font-bold">Aktifkan Admin Pertama (Jika Belum Ada Admin)</button>
+            <div class="flex gap-2">
+              <input id="redeemCodeInput" placeholder="Kod Jemputan Admin" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
+              <button id="redeemCodeBtn" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold">Tebus</button>
+            </div>
+          </div>
+          <button id="logoutBtn" class="w-full py-2 border border-slate-300 rounded-xl text-sm font-bold text-red-600">Log Keluar</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="bg-slate-100 border-t border-slate-200 py-2.5 px-4 text-center text-xs font-semibold text-slate-600">
+    <a id="sponsorFooterLink" href="#" target="_blank" class="inline-flex items-center gap-1.5 hover:text-blue-700">
+      📢 <span id="sponsorFooterText">Ruang Penaja Rasmi / Iklan Kampus IPGKT</span>
+    </a>
+  </footer>
+
+<script>
+  const SUPABASE_URL = 'https://movaaqtynxhuffikbobn.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_J-DgG_hSiaO99SM_2w8qpA_xhFaryUn';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let state = {
+    user: null, isAdmin: false,
+    config: { active_sessions: ['2026'], archived_sessions: [], default_session: '2026', official_start_year: 1982 },
+    selectedSession: '2026', viewMonth: new Date(), selectedDate: new Date().toISOString().slice(0, 10),
+    events: [], locations: [], groups: [], weekMonday: getMonday(new Date()),
+    pickedJournalIds: new Set(), importQueue: [], isSignUp: false
+  };
+
+  const CAT_STYLES = {
+    'HEP': 'bg-blue-100 border-blue-400', 'JABATAN': 'bg-purple-100 border-purple-400',
+    'ORGANISASI': 'bg-pink-100 border-pink-400', 'PENGURUSAN': 'bg-emerald-100 border-emerald-400',
+    'UNIT/KELAS': 'bg-amber-100 border-amber-400', 'LAIN-LAIN': 'bg-orange-100 border-orange-400'
+  };
+
+  function cardStyle(ev) { return ev.status === 'pending_admin' ? 'bg-slate-200 border-slate-400' : (CAT_STYLES[ev.organizer_category] || CAT_STYLES['LAIN-LAIN']); }
+  function getMonday(d) { const dt = new Date(d); const day = dt.getDay(); return new Date(dt.setDate(dt.getDate() - day + (day === 0 ? -6 : 1))); }
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function timeToMin(str) { const [h, m] = str.split(':').map(Number); return h * 60 + m; }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      const active = b.dataset.tab === name;
+      b.className = `nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm ${active ? 'font-bold bg-blue-50 text-blue-700' : 'font-medium text-slate-700 hover:bg-slate-50'}`;
+    });
+    if (name === 'review') loadReviewList('pending_admin');
+    if (name === 'journal') renderJournal();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => { switchTab(b.dataset.tab); document.getElementById('sidebar').classList.add('hidden'); }));
+  document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('hidden');
+
+  async function init() {
+    window.addEventListener('offline', () => document.getElementById('offlineBadge').classList.remove('hidden'));
+    window.addEventListener('online', () => document.getElementById('offlineBadge').classList.add('hidden'));
+
+    const { data: cfg } = await sb.from('system_config').select('*').eq('id', 1).single();
+    if (cfg) {
+      state.config = cfg; state.selectedSession = cfg.default_session || '2026';
+      document.getElementById('startYearLbl').textContent = cfg.official_start_year;
+      document.getElementById('sponsorFooterText').textContent = cfg.sponsor_banner_title;
+      const link = document.getElementById('sponsorFooterLink');
+      link.href = cfg.sponsor_banner_url || '#';
+      if (!cfg.sponsor_banner_url) link.removeAttribute('target');
+    }
+
+    const allSessions = [...new Set([...(state.config.active_sessions || []), ...(state.config.archived_sessions || [])])].sort().reverse();
+    const sel = document.getElementById('sessionSelect'), regSel = document.getElementById('regSession');
+    sel.innerHTML = allSessions.map(s => `<option value="${s}">Sesi ${s} ${state.config.active_sessions.includes(s) ? '(Aktif)' : '(Arkib)'}</option>`).join('');
+    regSel.innerHTML = (state.config.active_sessions || []).map(s => `<option value="${s}">Sesi ${s}</option>`).join('');
+    sel.value = state.selectedSession;
+    sel.onchange = () => {
+      state.selectedSession = sel.value;
+      state.viewMonth = new Date(Number(sel.value), state.viewMonth.getMonth(), 1);
+      document.getElementById('archiveBadge').classList.toggle('hidden', state.config.active_sessions.includes(sel.value));
+      loadEvents();
+    };
+
+    const { data: locs } = await sb.from('master_locations').select('*').eq('is_active', true);
+    state.locations = locs || [];
+    document.getElementById('regLocId').innerHTML = state.locations.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+
+    const { data: grps } = await sb.from('master_participant_groups').select('*').eq('is_active', true);
+    state.groups = grps || [];
+    document.getElementById('regGroupsWrap').innerHTML = state.groups.map(g =>
+      `<label class="px-2.5 py-1 border border-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-slate-50"><input type="checkbox" class="grp-chk" value="${g.id}" data-name="${g.name}" /> ${g.name}</label>`
+    ).join('');
+
+    sb.auth.onAuthStateChange((_ev, session) => updateAuthUI(session?.user || null));
+    const { data: { session } } = await sb.auth.getSession();
+    await updateAuthUI(session?.user || null);
+    await loadEvents();
+
+    sb.channel('public-changes').on('postgres_changes', { event: '*', schema: 'public', table: 'public_events' }, () => loadEvents()).subscribe();
+  }
+
+  async function updateAuthUI(user) {
+    state.user = user; state.isAdmin = false;
+    if (user) {
+      const { data } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+      state.isAdmin = !!data;
+      document.getElementById('loggedOutBox').classList.add('hidden');
+      document.getElementById('loggedInBox').classList.remove('hidden');
+      document.getElementById('userEmailLbl').textContent = `Log masuk sebagai: ${user.email}`;
+      document.getElementById('authNavBtn').textContent = '👤 Akaun Saya';
+      document.getElementById('regLoginWarn').classList.add('hidden');
+      document.getElementById('notifWrap').classList.remove('hidden');
+      document.getElementById('claimAdminBox').classList.toggle('hidden', state.isAdmin);
+      loadNotifications();
+    } else {
+      document.getElementById('loggedOutBox').classList.remove('hidden');
+      document.getElementById('loggedInBox').classList.add('hidden');
+      document.getElementById('authNavBtn').textContent = '🔐 Log Masuk';
+      document.getElementById('regLoginWarn').classList.remove('hidden');
+      document.getElementById('notifWrap').classList.add('hidden');
+    }
+    document.getElementById('adminNavBtn').classList.toggle('hidden', !state.isAdmin);
+    document.getElementById('adminReviewFilter').classList.toggle('hidden', !state.isAdmin);
+  }
+
+  async function loadNotifications() {
+    if (!state.user) return;
+    const { data } = await sb.from('notifications').select('*').eq('user_id', state.user.id).order('created_at', { ascending: false });
+    const list = data || [], unread = list.filter(n => !n.is_read).length, badge = document.getElementById('notifCount');
+    badge.textContent = unread; badge.classList.toggle('hidden', unread === 0);
+    document.getElementById('notifDropdown').innerHTML = list.length === 0 ? '<p class="text-xs text-slate-500">Tiada notifikasi.</p>'
+      : list.map(n => `<div onclick="readNotif('${n.id}')" class="p-2 rounded-lg hover:bg-slate-50 cursor-pointer border-b text-xs ${n.is_read ? 'opacity-60' : 'font-bold bg-blue-50/50'}"><p>${n.title}</p><p class="font-normal text-slate-600">${n.body}</p></div>`).join('');
+  }
+
+  async function readNotif(id) { await sb.from('notifications').update({ is_read: true }).eq('id', id); document.getElementById('notifDropdown').classList.add('hidden'); loadNotifications(); switchTab('review'); }
+  document.getElementById('notifBtn').onclick = () => document.getElementById('notifDropdown').classList.toggle('hidden');
+
+  async function loadEvents() {
+    const { data } = await sb.from('public_events').select('*').eq('session_year', state.selectedSession).eq('is_deleted', false);
+    state.events = data || []; renderCalendar(); renderSelectedDay();
+  }
+
+  function renderCalendar() {
+    const y = state.viewMonth.getFullYear(), m = state.viewMonth.getMonth();
+    const months = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+    document.getElementById('monthTitle').textContent = `${months[m]} ${y}`;
+    const first = new Date(y, m, 1), startOffset = (first.getDay() + 6) % 7, startCell = new Date(y, m, 1 - startOffset);
+    let html = '';
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(startCell.getFullYear(), startCell.getMonth(), startCell.getDate() + i), dIso = iso(d);
+      const inMonth = d.getMonth() === m, isSel = dIso === state.selectedDate;
+      const dayEvs = state.events.filter(e => dIso >= e.start_date && dIso <= e.end_date);
+      const shown = dayEvs.slice(0, 2), extra = dayEvs.length - shown.length;
+      html += `<div onclick="selectDate('${dIso}')" class="min-h-[86px] p-1.5 cursor-pointer ${inMonth ? 'bg-white' : 'bg-slate-50 text-slate-400'} ${isSel ? 'ring-2 ring-inset ring-blue-600' : ''}">
+        <div class="text-xs font-bold mb-1">${d.getDate()}</div>
+        <div class="space-y-1">${shown.map(ev => `<div class="text-[10px] font-semibold px-1 py-0.5 rounded border truncate ${cardStyle(ev)}">${ev.title}</div>`).join('')}${extra > 0 ? `<div class="text-[10px] font-bold text-blue-700">+${extra} lagi</div>` : ''}</div>
+      </div>`;
+    }
+    document.getElementById('calendarGrid').innerHTML = html;
+  }
+
+  function selectDate(dIso) { state.selectedDate = dIso; renderCalendar(); renderSelectedDay(); }
+
+  function renderSelectedDay() {
+    const list = state.events.filter(e => state.selectedDate >= e.start_date && state.selectedDate <= e.end_date).sort((a, b) => a.start_time_minutes - b.start_time_minutes);
+    document.getElementById('selectedDayTitle').textContent = `Program pada ${state.selectedDate} (${list.length})`;
+    document.getElementById('selectedDayList').innerHTML = list.length === 0 ? '<p class="text-sm text-slate-500">Tiada program dijadualkan pada tarikh ini.</p>'
+      : list.map(ev => `<div class="p-3.5 rounded-xl border ${cardStyle(ev)} flex flex-wrap justify-between items-center gap-2">
+          <div><div class="font-extrabold text-sm">${ev.title}</div><div class="text-xs text-slate-700">${ev.start_time_label} – ${ev.end_time_label} • ${ev.location_name}</div>
+          <div class="text-xs text-slate-600">Penganjur: ${ev.organizer_name} (${ev.organizer_category}) • <b>${ev.status === 'pending_admin' ? 'Tempahan sementara' : 'Disahkan'}</b></div></div>
+          <a target="_blank" href="${googleCalUrl(ev)}" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold hover:bg-slate-50">+ Google Calendar</a>
+        </div>`).join('');
+  }
+
+  document.getElementById('prevMonthBtn').onclick = () => { state.viewMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() - 1, 1); renderCalendar(); };
+  document.getElementById('nextMonthBtn').onclick = () => { state.viewMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() + 1, 1); renderCalendar(); };
+
+  document.getElementById('regLocType').onchange = (e) => {
+    document.getElementById('locCampusWrap').classList.toggle('hidden', e.target.value !== 'kampus');
+    document.getElementById('locExtWrap').classList.toggle('hidden', e.target.value !== 'luar_kampus');
+  };
+
+  document.getElementById('registerForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!state.user) return alert('Sila log masuk terlebih dahulu.');
+    const chks = [...document.querySelectorAll('.grp-chk:checked')];
+    if (chks.length === 0) return alert('Sila pilih sekurang-kurangnya satu pihak terlibat.');
+    const locType = document.getElementById('regLocType').value, locSel = document.getElementById('regLocId');
+    const locName = locType === 'kampus' ? locSel.options[locSel.selectedIndex].text : (locType === 'dalam_talian' ? 'Dalam Talian' : document.getElementById('regExtLoc').value.trim());
+    const { error } = await sb.rpc('submit_campus_event', {
+      p_title: document.getElementById('regTitle').value.trim(), p_session_year: document.getElementById('regSession').value,
+      p_start_date: document.getElementById('regStartDate').value, p_end_date: document.getElementById('regEndDate').value,
+      p_start_min: timeToMin(document.getElementById('regStartTime').value), p_end_min: timeToMin(document.getElementById('regEndTime').value),
+      p_loc_type: locType, p_loc_id: locType === 'kampus' ? locSel.value : null, p_loc_name: locName,
+      p_org_name: document.getElementById('regOrg').value.trim(), p_org_category: document.getElementById('regCat').value,
+      p_group_ids: chks.map(c => c.value), p_group_names: chks.map(c => c.dataset.name),
+      p_notes: document.getElementById('regNotes').value.trim(), p_director_status: document.querySelector('input[name="dirApproval"]:checked').value
+    });
+    if (error) return alert(error.message);
+    alert('Program berjaya dihantar dan ditempah sementara.'); e.target.reset(); switchTab('review');
+  };
+
+  async function loadReviewList(statusFilter) {
+    if (!state.user) return;
+    const { data } = await sb.from('public_events').select('*, event_private_details(*)').eq('is_deleted', false).order('start_date', { ascending: false });
+    const items = (data || []).filter(ev => state.isAdmin ? ev.status === statusFilter : ev.event_private_details?.owner_uid === state.user.id);
+    document.getElementById('reviewList').innerHTML = items.length === 0 ? '<p class="text-sm text-slate-500">Tiada rekod program ditemui.</p>'
+      : items.map(ev => {
+          const priv = ev.event_private_details || {}, rem = Math.max(0, (priv.max_edits || 2) - (priv.edit_count || 0)), isOwner = priv.owner_uid === state.user.id;
+          return `<div class="p-4 rounded-2xl border ${cardStyle(ev)} space-y-2">
+            <div class="font-extrabold text-base">${ev.title}</div>
+            <div class="text-xs text-slate-700">${ev.start_date} • ${ev.start_time_label} – ${ev.end_time_label} • ${ev.location_name}</div>
+            <div class="text-xs text-slate-700">Baki pindaan: <b>${rem} daripada 2</b> • Kelulusan Pengarah: <b>${priv.director_approval_status || '-'}</b></div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${isOwner ? `<button ${rem === 0 ? 'disabled' : ''} onclick='quickEditTitle(${JSON.stringify(ev)})' class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold disabled:opacity-50">${rem > 0 ? 'Edit Program' : 'Had dua pindaan telah digunakan'}</button>` : ''}
+              ${state.isAdmin && ev.status === 'pending_admin' ? `<button onclick="approveEvent('${ev.id}', '${ev.updated_at}')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">Sahkan Program</button>` : ''}
+              ${state.isAdmin ? `<button onclick="deleteEvent('${ev.id}')" class="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-bold">Padam</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+  }
+
+  async function quickEditTitle(ev) {
+    if (ev.status === 'confirmed' && !confirm('Notis: Program disahkan akan kembali kelabu dan masuk semakan semula selepas dipinda. Teruskan?')) return;
+    const newTitle = prompt('Pinda Nama Program:', ev.title);
+    if (!newTitle || newTitle.trim() === ev.title) return;
+    const { error } = await sb.rpc('edit_campus_event', {
+      p_event_id: ev.id, p_title: newTitle.trim(), p_start_date: ev.start_date, p_end_date: ev.end_date,
+      p_start_min: ev.start_time_minutes, p_end_min: ev.end_time_minutes, p_loc_type: ev.location_type,
+      p_loc_id: ev.location_id, p_loc_name: ev.location_name, p_org_name: ev.organizer_name,
+      p_org_category: ev.organizer_category, p_group_ids: ev.participant_group_ids,
+      p_group_names: ev.participant_group_names, p_notes: ev.notes, p_director_status: ev.event_private_details.director_approval_status
+    });
+    if (error) return alert(error.message); loadReviewList('pending_admin');
+  }
+
+  async function approveEvent(id, updatedAt) {
+    const { error } = await sb.rpc('approve_campus_event', { p_event_id: id, p_expected_updated_at: updatedAt });
+    if (error) return alert(error.message); loadReviewList('pending_admin'); loadEvents();
+  }
+
+  async function deleteEvent(id) {
+    const reason = prompt('Nyatakan sebab pemadaman program ini:');
+    if (!reason || !reason.trim()) return;
+    const { error } = await sb.rpc('delete_campus_event', { p_event_id: id, p_reason: reason.trim() });
+    if (error) return alert(error.message); loadReviewList('pending_admin'); loadEvents();
+  }
+
+  function googleCalUrl(ev) {
+    const fmt = (d, m) => `${d.replaceAll('-', '')}T${String(Math.floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}00`;
+    const u = new URL('https://calendar.google.com/calendar/render');
+    u.searchParams.set('action', 'TEMPLATE'); u.searchParams.set('text', ev.title);
+    u.searchParams.set('dates', `${fmt(ev.start_date, ev.start_time_minutes)}/${fmt(ev.end_date, ev.end_time_minutes)}`);
+    u.searchParams.set('ctz', 'Asia/Kuala_Lumpur'); u.searchParams.set('location', ev.location_name);
+    return u.toString();
+  }
+
+  function renderJournal() {
+    const sun = new Date(state.weekMonday.getFullYear(), state.weekMonday.getMonth(), state.weekMonday.getDate() + 6);
+    const monIso = iso(state.weekMonday), sunIso = iso(sun), incTemp = document.getElementById('includeTempChk').checked;
+    document.getElementById('weekRangeLbl').textContent = `${monIso} hingga ${sunIso}`;
+    const list = state.events.filter(e => (e.status === 'confirmed' || (incTemp && e.status === 'pending_admin')) && e.end_date >= monIso && e.start_date <= sunIso);
+    document.getElementById('journalList').innerHTML = list.length === 0 ? '<p class="text-sm text-slate-500">Tiada program pada minggu ini.</p>'
+      : list.map(ev => `<div class="p-3.5 rounded-xl border ${cardStyle(ev)} flex items-center justify-between gap-3">
+          <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" ${state.pickedJournalIds.has(ev.id) ? 'checked' : ''} onchange="togglePick('${ev.id}', this.checked)" />
+          <div><div class="font-bold text-sm">${ev.title} (${ev.start_time_label} – ${ev.end_time_label})</div><div class="text-xs text-slate-700">${ev.start_date} • ${ev.location_name} • ${ev.organizer_name}</div></div></label>
+          <a target="_blank" href="${googleCalUrl(ev)}" class="px-3 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold">Google Calendar</a>
+        </div>`).join('');
+  }
+
+  function togglePick(id, on) { on ? state.pickedJournalIds.add(id) : state.pickedJournalIds.delete(id); }
+  document.getElementById('includeTempChk').onchange = renderJournal;
+  document.getElementById('prevWeekBtn').onclick = () => { state.weekMonday = new Date(state.weekMonday.getFullYear(), state.weekMonday.getMonth(), state.weekMonday.getDate() - 7); renderJournal(); };
+  document.getElementById('nextWeekBtn').onclick = () => { state.weekMonday = new Date(state.weekMonday.getFullYear(), state.weekMonday.getMonth(), state.weekMonday.getDate() + 7); renderJournal(); };
+
+  document.getElementById('exportPickedBtn').onclick = () => {
+    const picked = state.events.filter(e => state.pickedJournalIds.has(e.id));
+    if (picked.length === 0) return alert('Sila tanda sekurang-kurangnya satu program.');
+    const fmt = (d, m) => `${d.replaceAll('-', '')}T${String(Math.floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}00`;
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0'];
+    picked.forEach(ev => lines.push('BEGIN:VEVENT', `UID:${ev.id}@ipgktivityhub`, `DTSTART;TZID=Asia/Kuala_Lumpur:${fmt(ev.start_date, ev.start_time_minutes)}`, `DTEND;TZID=Asia/Kuala_Lumpur:${fmt(ev.end_date, ev.end_time_minutes)}`, `SUMMARY:${ev.title}`, `LOCATION:${ev.location_name}`, 'END:VEVENT'));
+    lines.push('END:VCALENDAR');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' })); a.download = `IPGKT_Jurnal_${iso(state.weekMonday)}.ics`; a.click();
+  };
+
+  document.getElementById('sendSugBtn').onclick = async () => {
+    const title = document.getElementById('sugTitle').value.trim(), desc = document.getElementById('sugDesc').value.trim();
+    if (!title || !desc) return alert('Tajuk dan penerangan wajib diisi.');
+    await sb.from('suggestions').insert({ title, description: desc, contact_email: document.getElementById('sugEmail').value.trim() || null, submitted_by: state.user?.id || null });
+    alert('Terima kasih! Cadangan anda telah dihantar.'); document.getElementById('sugTitle').value = ''; document.getElementById('sugDesc').value = '';
+  };
+
+  document.getElementById('previewSheetBtn').onclick = async () => {
+    const sheetId = document.getElementById('impSheetId').value.trim(), yr = document.getElementById('impYear').value.trim();
+    const tabs = ['January','February','March','April','May','June','July','August','September','October','November','December'], queue = [];
+    for (let idx = 0; idx < tabs.length; idx++) {
+      const tab = tabs[idx], res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${tab}`);
+      if (!res.ok) continue;
+      (await res.text()).split('\n').slice(1).forEach((r, i) => {
+        const cols = r.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        if (cols[0] && cols[0].length >= 3) queue.push({ sourceId: `${sheetId}:${tab}:R${i + 2}`, tab, cell: `Baris ${i + 2}`, title: cols[0], date: `${yr}-${String(idx + 1).padStart(2, '0')}-01`, location: cols[2] || 'Belum Ditetapkan', needsReview: true });
+      });
+    }
+    state.importQueue = queue; document.getElementById('importPreviewBox').classList.remove('hidden');
+    document.getElementById('importPreviewCount').textContent = `Pratonton: ${queue.length} rekod ditemui dan sedia diimport.`;
+  };
+
+  document.getElementById('xlsxInput').onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const yr = document.getElementById('impYear').value.trim(), wb = XLSX.read(await file.arrayBuffer()), queue = [];
+    wb.SheetNames.forEach(tab => {
+      XLSX.utils.sheet_to_json(wb.Sheets[tab], { header: 1 }).slice(1).forEach((cols, i) => {
+        if (cols[0] && String(cols[0]).trim().length >= 3) queue.push({ sourceId: `${file.name}:${tab}:R${i + 2}`, tab, cell: `Baris ${i + 2}`, title: String(cols[0]).trim(), date: `${yr}-01-01`, location: cols[2] ? String(cols[2]).trim() : 'Belum Ditetapkan', needsReview: true });
+      });
+    });
+    state.importQueue = queue; document.getElementById('importPreviewBox').classList.remove('hidden');
+    document.getElementById('importPreviewCount').textContent = `Pratonton Fail: ${queue.length} rekod ditemui.`;
+  };
+
+  document.getElementById('commitImportBtn').onclick = async () => {
+    const yr = document.getElementById('impYear').value.trim(), arch = document.getElementById('impArchiveChk').checked;
+    let count = 0;
+    for (const item of state.importQueue) {
+      await sb.rpc('import_campus_event_record', {
+        p_source_id: item.sourceId, p_sheet_tab: item.tab, p_cell_range: item.cell, p_title: item.title, p_target_year: yr,
+        p_start_date: item.date, p_end_date: item.date, p_start_min: 480, p_end_min: 600, p_loc_name: item.location,
+        p_org_name: 'Penganjur Import', p_org_category: 'LAIN-LAIN', p_notes: `Diimport daripada ${item.tab}`, p_save_as_archive: arch, p_needs_review: item.needsReview
+      });
+      count++;
+    }
+    alert(`${count} rekod berjaya diimport tanpa pendua.`); document.getElementById('importPreviewBox').classList.add('hidden'); loadEvents();
+  };
+
+  document.getElementById('addSessionBtn').onclick = async () => {
+    const y = document.getElementById('newSessionInput').value.trim(); if (!y) return;
+    await sb.from('system_config').update({ active_sessions: [...new Set([...state.config.active_sessions, y])] }).eq('id', 1);
+    alert(`Sesi ${y} berjaya dibuka.`); location.reload();
+  };
+
+  document.getElementById('saveSponsorBtn').onclick = async () => {
+    await sb.from('system_config').update({ sponsor_banner_title: document.getElementById('sponsorTitleInput').value.trim(), sponsor_banner_url: document.getElementById('sponsorUrlInput').value.trim() }).eq('id', 1);
+    alert('Sepanduk penaja dikemaskini.'); location.reload();
+  };
+
+  async function sha256Hex(str) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
+
+  document.getElementById('genInviteBtn').onclick = async () => {
+    const raw = 'IPGKT-' + Math.floor(100000 + Math.random() * 900000);
+    const { error } = await sb.rpc('create_admin_invite', { p_code_hash: await sha256Hex(raw) });
+    if (error) return alert(error.message); document.getElementById('inviteResult').textContent = `Kod Jemputan (24 Jam): ${raw}`;
+  };
+
+  document.getElementById('toggleAuthModeBtn').onclick = () => {
+    state.isSignUp = !state.isSignUp;
+    document.getElementById('authHeading').textContent = state.isSignUp ? 'Daftar Akaun Baharu' : 'Log Masuk IPGKTivity HUB';
+    document.getElementById('authSubmitBtn').textContent = state.isSignUp ? 'Daftar' : 'Log Masuk';
+    document.getElementById('toggleAuthModeBtn').textContent = state.isSignUp ? 'Sudah ada akaun? Log Masuk' : 'Belum ada akaun? Daftar Akaun Baharu';
+  };
+
+  document.getElementById('authSubmitBtn').onclick = async () => {
+    const email = document.getElementById('authEmail').value.trim(), password = document.getElementById('authPass').value;
+    if (state.isSignUp) {
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return alert(error.message); alert('Pendaftaran berjaya! Sila semak peti masuk e-mel anda untuk mengesahkan akaun.');
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert(error.message); switchTab('calendar');
+    }
+  };
+
+  document.getElementById('claimFirstAdminBtn').onclick = async () => {
+    const { error } = await sb.rpc('claim_first_admin');
+    if (error) return alert(error.message); alert('Anda kini Pentadbir Utama (Admin) IPGKTivity HUB!'); location.reload();
+  };
+
+  document.getElementById('redeemCodeBtn').onclick = async () => {
+    const { error } = await sb.rpc('redeem_admin_invite', { p_code_hash: await sha256Hex(document.getElementById('redeemCodeInput').value.trim().toUpperCase()) });
+    if (error) return alert(error.message); alert('Akses admin berjaya diaktifkan!'); location.reload();
+  };
+
+  document.getElementById('logoutBtn').onclick = async () => { await sb.auth.signOut(); switchTab('calendar'); };
+  init();
+</script>
+</body>
+</html>
